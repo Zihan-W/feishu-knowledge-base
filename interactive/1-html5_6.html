@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="use-iframe" content="true">
+  <meta name="html-box-height-mode" content="auto">
+  <meta name="description" content="七巧板实测 TCP 状态对比，橙色为 5 个真机回合，蓝色为 700 个训练回合。展示首观测及最低 Z 时的 X、Y、Z、rx、ry、rz 和夹爪开度中位数与范围。">
+  <title>七巧板首观测与最低 Z 状态分布</title>
+  <style>
+    :root {font: 14px/1.45 system-ui, sans-serif; color: #202630;}
+    body {margin: 0; width: 100%; max-width: 100%; box-sizing: border-box;}
+    .comparison {overflow-x: auto;}
+    table {width: 100%; min-width: 570px; border-collapse: collapse; font-variant-numeric: tabular-nums;}
+    caption {text-align: left; padding: 6px 0 10px; color: #4c5769; font-size: 13px;}
+    th, td {padding: 8px 9px; border: 1px solid #e0e6ee; text-align: center;}
+    th:first-child {text-align: left; white-space: nowrap; background: #f5f7fa;}
+    .live {background: #fff8ef; color: #8c410e;}
+    .train {background: #f2f7ff; color: #194c91;}
+    thead .live {background: #ffedda;}
+    thead .train {background: #e5efff;}
+    small {display: block; white-space: nowrap; font-size: 12px;}
+  </style>
+</head>
+<body>
+  <div class="comparison" tabindex="0" role="region" aria-label="七巧板状态分布，可横向滚动">
+    <table>
+      <caption>粗体为中位数。括号内为真机最小至最大、训练 P5 至 P95。每回合在每个阶段各取一帧。</caption>
+      <thead><tr><th scope="col">状态</th><th class="live" scope="col">真机 · 首观测</th><th class="train" scope="col">训练 · 首帧</th><th class="live" scope="col">真机 · 最低 Z</th><th class="train" scope="col">训练 · 最低 Z</th></tr></thead>
+      <tbody><tr><th scope="row">X（mm）</th><td class="live"><strong>−824.8</strong><small>[−827.2, −824.7]</small></td><td class="train"><strong>−622.9</strong><small>[−693.2, −524.1]</small></td><td class="live"><strong>−805.4</strong><small>[−869.3, −775.5]</small></td><td class="train"><strong>−549.7</strong><small>[−651.6, −437.1]</small></td></tr>
+      <tr><th scope="row">Y（mm）</th><td class="live"><strong>71.4</strong><small>[71.0, 71.4]</small></td><td class="train"><strong>47.3</strong><small>[−40.9, 136.6]</small></td><td class="live"><strong>27.1</strong><small>[18.8, 148.9]</small></td><td class="train"><strong>−7.3</strong><small>[−127.3, 112.5]</small></td></tr>
+      <tr><th scope="row">Z（mm）</th><td class="live"><strong>−163.4</strong><small>[−168.5, −163.4]</small></td><td class="train"><strong>−255.7</strong><small>[−350.8, −134.3]</small></td><td class="live"><strong>−440.6</strong><small>[−477.0, −398.5]</small></td><td class="train"><strong>−552.7</strong><small>[−556.8, −550.3]</small></td></tr>
+      <tr><th scope="row">rx（rad）</th><td class="live"><strong>3.179</strong><small>[3.179, 3.182]</small></td><td class="train"><strong>2.988</strong><small>[2.661, 3.343]</small></td><td class="live"><strong>3.133</strong><small>[3.087, 3.144]</small></td><td class="train"><strong>2.969</strong><small>[2.443, 3.139]</small></td></tr>
+      <tr><th scope="row">ry（rad）</th><td class="live"><strong>−0.058</strong><small>[−0.058, −0.058]</small></td><td class="train"><strong>−0.289</strong><small>[−1.453, 1.245]</small></td><td class="live"><strong>−0.082</strong><small>[−0.315, 0.581]</small></td><td class="train"><strong>−0.076</strong><small>[−1.901, 1.842]</small></td></tr>
+      <tr><th scope="row">rz（rad）</th><td class="live"><strong>−0.129</strong><small>[−0.129, −0.124]</small></td><td class="train"><strong>−0.003</strong><small>[−0.448, 0.489]</small></td><td class="live"><strong>−0.002</strong><small>[−0.003, 0.003]</small></td><td class="train"><strong>0.000</strong><small>[−0.012, 0.001]</small></td></tr>
+      <tr><th scope="row">夹爪（mm）</th><td class="live"><strong>99.90</strong><small>[99.86, 99.92]</small></td><td class="train"><strong>100.02</strong><small>[100.02, 100.02]</small></td><td class="live"><strong>26.37</strong><small>[16.86, 66.71]</small></td><td class="train"><strong>70.09</strong><small>[59.35, 83.86]</small></td></tr></tbody>
+    </table>
+  </div>
+<script>new ResizeObserver(()=>parent.postMessage({height:Math.ceil(document.body.getBoundingClientRect().height)+16},'*')).observe(document.body)</script></body>
+</html>

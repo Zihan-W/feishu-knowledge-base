@@ -1,0 +1,80 @@
+{
+  "repository_revision": "2dd0341306a1910fa1190f1bba4f7dc457b2a85b",
+  "captures": {
+    "asset": "IMG_5752.MOV",
+    "scene": "IMG_5754.MOV"
+  },
+  "instances": 6,
+  "world_frame": "metres, Z up, origin at box rim centre",
+  "static_scene_preserved": true,
+  "physics_steps_for_task": 0,
+  "calibration_rms_px_1440x810": {
+    "5752": 0.5776617454738032,
+    "5754": 0.5172215934308648
+  },
+  "can_height_diameter_m": [
+    0.1623558204640151,
+    0.06384165426966475
+  ],
+  "box_length_width_height_m": [
+    0.4008022260751342,
+    0.2974875544994595,
+    0.13498895256338164
+  ],
+  "dimension_status": "image-based board-referenced estimates, not physically measured",
+  "heldout_placement_seconds": [
+    3,
+    9
+  ],
+  "placement_fit_seconds": [
+    1,
+    5,
+    7,
+    11,
+    22,
+    33
+  ],
+  "rendered_seconds": [
+    1,
+    3,
+    9,
+    22
+  ],
+  "render_review_camera_paths": [
+    "/World/Cameras/Photo_01s",
+    "/World/Cameras/Photo_03s",
+    "/World/Cameras/Photo_09s",
+    "/World/Cameras/Photo_22s"
+  ],
+  "can_uv_observed_fraction": 0.9983043797811173,
+  "mesh_silhouette_vs_sam3_heldout": {
+    "3": {
+      "A": 0.9100452488687782,
+      "B": 0.9033212010919017,
+      "C": 0.8680407486377636,
+      "D": 0.901644200859132,
+      "E": 0.7210948560641812,
+      "F": 0.6712598425196851
+    },
+    "9": {
+      "A": 0.7896087235407312,
+      "B": 0.9302450366660705,
+      "C": 0.9019963702359347,
+      "D": 0.9182270680255985,
+      "E": 0.8251094890510949,
+      "F": 0.7753373078129903
+    }
+  },
+  "heldout_instance_median_iou": 0.8848424747484478,
+  "heldout_instance_range": [
+    0.6712598425196851,
+    0.9302450366660705
+  ],
+  "source_note": "Identities cross-checked by logos and ends. Fit views supply rims, endpoints, SAM masks and rotational label fit. Camera at each review frame estimated from rim corners. Hidden faces and contact are uncertain.",
+  "appearance": "Photo-based shared label and end-cap appearance. Individual pull-tab rotations, metal reflections and hidden contacts have not been separately measured.",
+  "sha256": {
+    "RIO_box.usdz": "bcfef215f71e36e1fb40e0de47d6ba6f9bb5564b0c7a9e4e08148e0b5f372f86",
+    "RIO_single.usdz": "5d966311afea9ae496d214ba50416efeb2fa35c4aeb3e4f91426d86da84e8a5f",
+    "RIO.glb": "f9657bd0b4c5a0f3ae1d52df2d2633a746cf2aa7b090b2cb1f167ebbcf9e07fe"
+  }
+}

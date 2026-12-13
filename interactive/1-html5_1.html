@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="use-iframe" content="true">
+  <meta name="html-box-height-mode" content="auto">
+  <meta name="description" content="12 08 Sim2Real 非夕左臂七巧板抓取六阶段递进实验总览与任务看板：展示核心演进指标、6阶段可交互时间线及根因排查与下轮增广任务矩阵。">
+  <title>Sim2Real 六阶段实验递进与任务看板</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      width: 100%;
+      max-width: 100%;
+      font: 13.5px/1.55 -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", system-ui, sans-serif;
+      color: #1f2937;
+      background: #ffffff;
+    }
+    .wrap {
+      border: 1px solid #dbe4ef;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+      padding: 16px 18px 18px;
+    }
+    .topbar {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .topbar h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: #0f172a;
+      letter-spacing: -0.01em;
+    }
+    .topbar .sub {
+      font-size: 12px;
+      color: #64748b;
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .kpi {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 9px;
+      padding: 10px 12px;
+    }
+    .kpi-label {
+      font-size: 11.5px;
+      color: #64748b;
+      margin-bottom: 2px;
+    }
+    .kpi-val {
+      font-size: 17px;
+      font-weight: 700;
+      color: #0f172a;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.25;
+    }
+    .kpi-val.teal { color: #0f766e; }
+    .kpi-val.blue { color: #1d4ed8; }
+    .kpi-val.warn { color: #b45309; }
+    .kpi-val.danger { color: #be123c; }
+    .kpi-note {
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 3px;
+      line-height: 1.35;
+    }
+    .section-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      letter-spacing: 0.02em;
+      margin: 0 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .hint {
+      font-size: 11.5px;
+      font-weight: 400;
+      color: #94a3b8;
+    }
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .step-btn {
+      appearance: none;
+      text-align: left;
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 9px;
+      padding: 9px 11px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font: inherit;
+      color: inherit;
+    }
+    .step-btn:hover {
+      border-color: #94a3b8;
+      background: #f8fafc;
+    }
+    .step-btn.active {
+      border-color: #0f766e;
+      background: #f0fdfa;
+      box-shadow: 0 1px 5px rgba(15, 118, 110, 0.14);
+    }
+    .step-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .step-tag {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 99px;
+      background: #f1f5f9;
+      color: #475569;
+    }
+    .step-btn.active .step-tag {
+      background: #0f766e;
+      color: #ffffff;
+    }
+    .step-metric {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #64748b;
+    }
+    .step-metric.ok { color: #15803d; }
+    .step-metric.warn { color: #b45309; }
+    .step-metric.fail { color: #be123c; }
+    .step-name {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #0f172a;
+      line-height: 1.3;
+      margin-bottom: 2px;
+    }
+    .step-time {
+      display: block;
+      font-size: 11px;
+      color: #64748b;
+    }
+    .detail-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #0f766e;
+      border-radius: 9px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+    .detail-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .detail-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .pill {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 99px;
+    }
+    .pill.ok { background: #dcfce7; color: #166534; }
+    .pill.warn { background: #fef3c7; color: #92400e; }
+    .pill.fail { background: #ffe4e6; color: #9f1239; }
+    .pill.info { background: #dbeafe; color: #1e40af; }
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .dbox {
+      background: #f8fafc;
+      border-radius: 7px;
+      padding: 8px 10px;
+    }
+    .dbox-k {
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748b;
+      margin-bottom: 3px;
+    }
+    .dbox-v {
+      font-size: 12.5px;
+      color: #1e293b;
+      line-height: 1.48;
+    }
+    .filters {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .flt-btn {
+      appearance: none;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #475569;
+      border-radius: 99px;
+      padding: 2px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .flt-btn:hover { background: #f1f5f9; }
+    .flt-btn.active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+    .matrix {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .matrix th, .matrix td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+      vertical-align: top;
+    }
+    .matrix th {
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: 600;
+      font-size: 12px;
+    }
+    .matrix tr:last-child td { border-bottom: 0; }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 8px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+    .b-done { background: #dcfce7; color: #166534; }
+    .b-p0 { background: #ffe4e6; color: #9f1239; }
+    .b-p1 { background: #fef3c7; color: #92400e; }
+    .b-p2 { background: #dbeafe; color: #1e40af; }
+    @media (max-width: 680px) {
+      .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .timeline { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .detail-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <h2>Sim2Real 六阶段实验递进与任务看板（左臂 Rizon 4s 七巧板抓取 · π0.5）</h2>
+      <span class="sub">实验跨度：2026-12-06 23:04 — 2026-12-09 20:34+</span>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi">
+        <div class="kpi-label">仿真示范基线（两代对齐）</div>
+        <div class="kpi-val teal">wide700 → home700</div>
+        <div class="kpi-note">516 mm 触桌残差 1.74 mm · 距 HOME 中位 34.8 mm</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">双视角仿真闭环突破</div>
+        <div class="kpi-val teal">5/14 → 12/14</div>
+        <div class="kpi-note">抓稳率 35.7% → 85.7%（+50 pp）· 触桌保护 4 → 0 次</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">双视角真机部署评测</div>
+        <div class="kpi-val blue">20 回合</div>
+        <div class="kpi-note">回合 06 绿块回升 63.9 mm 离桌 · 闭爪区 9/11 滞留 ≤2 mm</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">当前 P0 核心攻坚项</div>
+        <div class="kpi-val danger">闭爪时序 + 纠偏</div>
+        <div class="kpi-note">700/700 固定等 2.0 s 抬升 · 缺近桌纠偏与外参/外观 DR</div>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <span>实验演进时间线（6 阶段递进排查）</span>
+      <span class="hint">点击任意阶段切换查看该阶段的假设、操作与关键实测结论</span>
+    </div>
+    <div class="timeline" id="timeline"></div>
+    <div class="detail-card" id="detail"></div>
+
+    <div class="section-title" style="margin-top: 4px;">
+      <span>根因排查状态与下一轮增广任务看板</span>
+      <div class="filters" id="filters"></div>
+    </div>
+    <table class="matrix">
+      <thead>
+        <tr>
+          <th style="width: 22%;">问题 / 任务项</th>
+          <th style="width: 14%;">当前状态</th>
+          <th style="width: 35%;">实测依据与量化证据</th>
+          <th style="width: 29%;">下一轮动作与验收口径</th>
+        </tr>
+      </thead>
+      <tbody id="taskBody"></tbody>
+    </table>
+  </div>
+
+  <script>
+    const stages = [
+      {
+        tag: "阶段一",
+        name: "仿真基线采集（wide700）",
+        time: "12/06 23:04–12/07 05:03",
+        metric: ["84.6% 通过率", "ok"],
+        pill: ["数据基线建立", "ok"],
+        title: "阶段一：Isaac Sim 采集首版 700 条单腕示范（wide700）",
+        goal: "建立 7 色各 100 条仿真示范库，作为 π0.5 训练起点与真机逐维对照基准。",
+        action: "左臂 Rizon 4s + GN01 + 左腕 D435i（640×360 @ 30 Hz），在固定空间框内随机起点与七块位姿，827 次尝试收齐 700 条（198,800 帧）。",
+        result: "通过率 84.6%，确立第 204 帧（6.80 s）为闭爪末帧口径及各色典型开度。后续定位到两项隐含前提：随机起点距真机 HOME 偏远，且桌面配置为 601 mm。"
+      },
+      {
+        tag: "阶段二",
+        name: "首轮真机部署与偏差定位",
+        time: "12/08 上午 10:41",
+        metric: ["X−202 / Z−85 mm", "warn"],
+        pill: ["定位两处空间差", "warn"],
+        title: "阶段二：有 State 版 π0.5 首轮真机测试（5 回合）与分布诊断",
+        goal: "验证 wide700 首版策略（1207_165727，15k 步）直接 Sim2Real 的表现并定位偏差。",
+        action: "真机执行 5 回合（4 黄 + 1 紫），对比 700 条训练集与真机首帧及最低 Z 状态的七维分布，并用 URDF 离线验算 HOME 正运动学。",
+        result: "锁定两处工位设置差：① 真机从 HOME（X=−824.8 mm）出发，越过训练首帧下界 125 mm，state 归一化截断至 −1；② 仿真桌面 601 mm 比真机 516 mm 低约 85–86 mm。"
+      },
+      {
+        tag: "阶段三",
+        name: "消融① 移除 State 重训",
+        time: "12/08 12:32–16:16",
+        metric: ["真机仍抓空", "fail"],
+        pill: ["排除单一 State 根因", "fail"],
+        title: "阶段三：去除 State 输入重训 π0.5，切断绝对坐标 OOD 干扰",
+        goal: "检验真机抓空是否主要由绝对 TCP X 越界引起，测试纯单腕视觉相对轨迹泛化能力。",
+        action: "同批 wide700 重训无 state 权重（1208_123231，15k 步），仅输入 224×224 左腕 RGB + 文本；15:08 测紫色、16:16 测绿色。",
+        result: "真机仍抓空（15:08 紫块闭爪后 TCP 最大回升仅 0.54 mm）。现场观测到腕图“看似对准两指”但实物高度与接近角偏差，问题转向单目腕图投影模糊。"
+      },
+      {
+        tag: "阶段四",
+        name: "消融② 视觉分析与调参",
+        time: "12/08 16:30–18:38",
+        metric: ["截白 100%→0%", "warn"],
+        pill: ["画质改善·仍抓空", "warn"],
+        title: "阶段四：量化视觉域差 + 实调 D435i 硬件曝光与白平衡复测",
+        goal: "缩小仿真与真机亮度/高光差距（中位亮度 24 vs 107，截白 0% vs 5.77%），验证单腕视觉域是否主导失败。",
+        action: "离线压暗测试发现预测 Z 反上移 +1–2 mm；随后按 #176 首帧半透明对位摆块，实调 D435i 曝光 250→140、白平衡 5800 K、Gamma 450，18:38 复测紫块。",
+        result: "托盘中央截白由 100% 清零至 0%（全画面 2.50%→0.01%），但回合 2 闭爪至 23.29 mm 后仍停在 Z=−372.41 mm 未抬起，再次出现“看似夹住、实物抓空”。"
+      },
+      {
+        tag: "阶段五",
+        name: "验证③ 同权重回仿真",
+        time: "12/08 晚间",
+        metric: ["A/B 组均 0/7", "fail"],
+        pill: ["坐实单腕瓶颈", "fail"],
+        title: "阶段五：冻结无 State 权重回 Isaac Sim（516 mm 桌面）双起点闭环",
+        goal: "隔离真机光照与伺服差异，检验同一权重在 516 mm 校正仿真工位及训练内起点下的表现。",
+        action: "固定七块布局，对比 A 组（真机 HOME）与 B 组（训练 #62 起点）各 7 色单次闭环，并加录第三视角独立观测夹爪离桌间隙。",
+        result: "两组均为 0/7（B 组 5/7 色全程最低间隙 >11.8 mm 够不到 10 mm 木块；A 组绿块触桌停机）。第三视角直接印证单目腕部难以稳定分辨三维高度与接近角。"
+      },
+      {
+        tag: "阶段六",
+        name: "重采 home700 + 双视角",
+        time: "12/09 全天（最新）",
+        metric: ["仿真 12/14 · 85.7%", "ok"],
+        pill: ["双视角突破·锁定新瓶颈", "info"],
+        title: "阶段六：对齐 516 mm 与 HOME 重采 home700，训练头部+左腕双视角策略",
+        goal: "完成工位几何校准与固定头部 D435 外参对齐，同批 700 条对照单腕 vs 双视角，并开展 20 回合真机实测诊断。",
+        action: "516 mm 触桌校准（残差 1.74 mm），以 HOME 为中心重采 700 条同步双图（首帧距 HOME 中位 34.8 mm），训练 15k 步双视角无 state 权重，分别完成 14 回合仿真对照与 20 回合真机评测。",
+        result: "仿真抓稳由单腕 5/14（35.7%）跃升至双视角 12/14（85.7%），触桌保护由 4 次降至 0 次（仅蓝块 0/2）；真机回合 06 首次稳定提起绿块（回升 63.9 mm），同时精准锁定剩余两大瓶颈：固定 2.0 s 闭爪时序陷阱与缺少纠偏/避邻块示范。"
+      }
+    ];
+
+    const tasks = [
+      {
+        cat: "done",
+        name: "起点 X 偏移与 State 截断",
+        badge: ["已闭环校准", "b-done"],
+        evidence: "home700 以真机 HOME 为中心分层采样，首帧距 HOME 中位由 242.6 mm 压至 34.8 mm；无 state 双视角链路已跑通。",
+        action: "保留 HOME 中心采样分布，后续仅评估引入局部安全状态（如夹爪开度）。"
+      },
+      {
+        cat: "done",
+        name: "仿真桌面相对高度差（601→516 mm）",
+        badge: ["已闭环校准", "b-done"],
+        evidence: "516 mm 仿真工位竖直闭爪触桌 TCP Z = −466.74 mm，与真机示教器 −465 mm 仅差 1.74 mm。",
+        action: "以此 516 mm 为基线，下一轮叠加 ±4 mm 桌面高度微扰提升抗误差裕度。"
+      },
+      {
+        cat: "done",
+        name: "单目腕部高度 / 接近角不可观",
+        badge: ["已验证突破", "b-done"],
+        evidence: "同批 home700 下加入固定头部 D435（右基座重投影 1.31 px），仿真 14 回合抓稳 5/14 → 12/14，触桌保护 4 → 0 次。",
+        action: "保留头部 + 左腕双视角结构，重点核查蓝色小三角在 224×224 下的分辨率与抓法。"
+      },
+      {
+        cat: "p0",
+        name: "闭爪固定 2.0 s 时序陷阱（收窄不抬）",
+        badge: ["P0 首要攻坚", "b-p0"],
+        evidence: "700/700 示范固定 145–204 帧闭爪（2.0 s、0 mm 修正）、第 205 帧才抬；175→204 帧双图 MAD 仅 0.69/1.86，真机 02/16 连续 7–8 批把抬升排在第 36–40 步（落出 10–15 步窗）。",
+        action: "改教师为“双指接触且开度稳定后 0.2–0.5 s 立即试抬”+ 节奏随机化，并先用现有模型跑 10/15/25 步配对基线。"
+      },
+      {
+        cat: "p0",
+        name: "缺少近桌纠偏 / 重抓与密集避碰示范",
+        badge: ["P0 首要攻坚", "b-p0"],
+        evidence: "训练 700 条全为“一次完美对准”，导致真机夹偏（回合 16/21）无法重抓、回合 18 张满 79.5 mm 夹指扫飞邻块、近桌水平修正缩至 1.2–1.7 mm。",
+        action: "在仿真补 20–30% 近桌微偏纠偏与空夹松开重抓正示范，增广高密度邻块 + 预收爪避障（Pre-shape）及蓝块过采样。"
+      },
+      {
+        cat: "p0",
+        name: "相机外参 / 指垫开度与接触物理随机化",
+        badge: ["P0 同步攻坚", "b-p0"],
+        evidence: "头部相机左右基座标定差 9.40 mm / 0.51°；真机黄/绿/紫最小开度比仿真窄 2–16 mm；木块仅 10 mm 厚，几毫米残差即滑脱或抬空。",
+        action: "用已知量块核对真机指间开度；仿真增广头部外参 ±15 mm/±2°、腕部 ±5 mm/±1.5°、桌面 ±4 mm 与摩擦/指垫公差 DR。"
+      },
+      {
+        cat: "p1",
+        name: "视觉光照、高光与真实背景域适配",
+        badge: ["P1 域适配", "b-p1"],
+        evidence: "仿真中位亮度 24 vs 真机 107，当前仅靠手工调 D435i 曝光压制单一场景高光，尚无渲染 DR；未区分真实闭爪停滞有多少来自外观域差。",
+        action: "先做真实对准样本离线复跑拆分归因；在 Isaac Sim 加入光照/色温/材质 DR，并用精确前景 Mask 合成 30–50 张实拍桌面背景。"
+      },
+      {
+        cat: "p2",
+        name: "局部本体状态与真机 Co-training 评估",
+        badge: ["P2 进阶评估", "b-p2"],
+        evidence: "当前无 state 且无图像历史，单靠 224×224 RGB 难判开度收敛；真机批间取图间隔 0.79–1.28 s，延后近桌纠偏。",
+        action: "在补采数据验证有效后，单独消融短时双图历史或带噪声 gripper_width state，并按需混入 30–50 条真机示范 Co-training。"
+      }
+    ];
+
+    const filterDefs = [
+      { key: "all", label: "全部 (8)" },
+      { key: "p0", label: "P0 首要攻坚 (3)" },
+      { key: "p1", label: "P1/P2 域与进阶 (2)" },
+      { key: "done", label: "已闭环验证 (3)" }
+    ];
+
+    let activeStage = 5;
+    let activeFilter = "all";
+    const tl = document.getElementById("timeline");
+    const detail = document.getElementById("detail");
+    const filtersEl = document.getElementById("filters");
+    const taskBody = document.getElementById("taskBody");
+
+    function renderStages() {
+      tl.innerHTML = "";
+      stages.forEach((s, i) => {
+        const btn = document.createElement("button");
+        btn.className = "step-btn" + (i === activeStage ? " active" : "");
+        btn.innerHTML = `
+          <div class="step-row">
+            <span class="step-tag">${s.tag}</span>
+            <span class="step-metric ${s.metric[1]}">${s.metric[0]}</span>
+          </div>
+          <span class="step-name">${s.name}</span>
+          <span class="step-time">${s.time}</span>
+        `;
+        btn.onclick = () => { activeStage = i; renderStages(); };
+        tl.appendChild(btn);
+      });
+      const cur = stages[activeStage];
+      detail.innerHTML = `
+        <div class="detail-head">
+          <div class="detail-title">${cur.title}</div>
+          <span class="pill ${cur.pill[1]}">${cur.pill[0]}</span>
+        </div>
+        <div class="detail-grid">
+          <div class="dbox"><div class="dbox-k">实验目标 / 待检验假设</div><div class="dbox-v">${cur.goal}</div></div>
+          <div class="dbox"><div class="dbox-k">执行与改动</div><div class="dbox-v">${cur.action}</div></div>
+          <div class="dbox"><div class="dbox-k">实测结果与阶段推论</div><div class="dbox-v">${cur.result}</div></div>
+        </div>
+      `;
+    }
+
+    function renderTasks() {
+      filtersEl.innerHTML = "";
+      filterDefs.forEach(f => {
+        const btn = document.createElement("button");
+        btn.className = "flt-btn" + (f.key === activeFilter ? " active" : "");
+        btn.textContent = f.label;
+        btn.onclick = () => { activeFilter = f.key; renderTasks(); };
+        filtersEl.appendChild(btn);
+      });
+      const visible = tasks.filter(t => {
+        if (activeFilter === "all") return true;
+        if (activeFilter === "p1") return t.cat === "p1" || t.cat === "p2";
+        return t.cat === activeFilter;
+      });
+      taskBody.innerHTML = visible.map(t => `
+        <tr>
+          <td><strong>${t.name}</strong></td>
+          <td><span class="badge ${t.badge[1]}">${t.badge[0]}</span></td>
+          <td>${t.evidence}</td>
+          <td>${t.action}</td>
+        </tr>
+      `).join("");
+    }
+
+    renderStages();
+    renderTasks();
+  </script>
+<script>new ResizeObserver(()=>parent.postMessage({height:Math.ceil(document.body.getBoundingClientRect().height)+16},'*')).observe(document.body)</script></body>
+</html>

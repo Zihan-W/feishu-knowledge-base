@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="use-iframe" content="true">
+  <meta name="html-box-height-mode" content="auto">
+  <meta name="description" content="左臂基座坐标系下 Sim 与 Real 两项空间几何偏差示意图：起点 X 偏移 202 mm（真机 HOME 越界）与桌面高度差约 85–86 mm（516 vs 601 mm）。">
+  <title>Sim2Real 空间几何与起点偏差示意图</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      width: 100%;
+      max-width: 100%;
+      font: 13px/1.5 -apple-system, BlinkMacSystemFont, "PingFang SC", system-ui, sans-serif;
+      color: #1e293b;
+      background: #ffffff;
+    }
+    .card {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: #fafcff;
+    }
+    .head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .head h3 {
+      margin: 0;
+      font-size: 15px;
+      color: #0f172a;
+    }
+    .legend {
+      display: flex;
+      gap: 14px;
+      font-size: 12px;
+      color: #475569;
+      flex-wrap: wrap;
+    }
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 5px;
+      vertical-align: -1px;
+    }
+    .svg-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 8px;
+    }
+    svg {
+      display: block;
+      width: 100%;
+      min-width: 600px;
+      height: auto;
+    }
+    .notes {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .note {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 12.5px;
+    }
+    .note strong { color: #0f172a; }
+    .note.x { border-left: 3.5px solid #ea580c; }
+    .note.z { border-left: 3.5px solid #2563eb; }
+    @media (max-width: 600px) {
+      .notes { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="head">
+      <h3>左臂基座系（X–Z 侧视剖面）：两处核心 Sim2Real 空间偏差</h3>
+      <div class="legend">
+        <span><span class="dot" style="background:#ea580c"></span>真机实测（HOME &amp; 516 mm 桌面）</span>
+        <span><span class="dot" style="background:#2563eb"></span>仿真训练（700 条随机起点 &amp; 601 mm 桌面）</span>
+      </div>
+    </div>
+    <div class="svg-wrap">
+      <!-- Coordinate mapping: X from -900 to -420 mm -> px 80 to 680 (scale: 1.25 px/mm); Z from -80 to -640 mm -> py 40 to 320 (scale: 0.5 px/mm) -->
+      <svg viewBox="0 0 740 355" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr-o" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#ea580c"/>
+          </marker>
+          <marker id="arr-b" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+          </marker>
+          <pattern id="diag-b" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="8" stroke="#93c5fd" stroke-width="1.5" opacity="0.5"/>
+          </pattern>
+        </defs>
+
+        <!-- Grid lines -->
+        <g stroke="#f1f5f9" stroke-width="1">
+          <line x1="80" y1="50" x2="680" y2="50"/>
+          <line x1="80" y1="100" x2="680" y2="100"/>
+          <line x1="80" y1="150" x2="680" y2="150"/>
+          <line x1="80" y1="200" x2="680" y2="200"/>
+          <line x1="80" y1="250" x2="680" y2="250"/>
+          <line x1="80" y1="300" x2="680" y2="300"/>
+          <line x1="142.5" y1="35" x2="142.5" y2="320"/>
+          <line x1="267.5" y1="35" x2="267.5" y2="320"/>
+          <line x1="392.5" y1="35" x2="392.5" y2="320"/>
+          <line x1="517.5" y1="35" x2="517.5" y2="320"/>
+          <line x1="642.5" y1="35" x2="642.5" y2="320"/>
+        </g>
+
+        <!-- Axes -->
+        <line x1="80" y1="35" x2="80" y2="320" stroke="#94a3b8" stroke-width="1.2"/>
+        <line x1="80" y1="320" x2="690" y2="320" stroke="#94a3b8" stroke-width="1.2"/>
+
+        <!-- Z axis labels (Z = -100 -> y=50, -200 -> 100, -300 -> 150, -400 -> 200, -500 -> 250, -600 -> 300) -->
+        <g font-size="11" fill="#64748b" text-anchor="end">
+          <text x="72" y="54">-100</text>
+          <text x="72" y="104">-200</text>
+          <text x="72" y="154">-300</text>
+          <text x="72" y="204">-400</text>
+          <text x="72" y="254">-500</text>
+          <text x="72" y="304">-600</text>
+          <text x="72" y="26" font-weight="600" fill="#334155">Z (mm)</text>
+        </g>
+        <!-- X axis labels (-850 -> 142.5, -750 -> 267.5, -650 -> 392.5, -550 -> 517.5, -450 -> 642.5) -->
+        <g font-size="11" fill="#64748b" text-anchor="middle">
+          <text x="142.5" y="337">-850</text>
+          <text x="267.5" y="337">-750</text>
+          <text x="392.5" y="337">-650</text>
+          <text x="517.5" y="337">-550</text>
+          <text x="642.5" y="337">-450</text>
+          <text x="688" y="337" font-weight="600" fill="#334155">X (mm)</text>
+        </g>
+
+        <!-- Sim full-trajectory X lower bound (-737 -> x=283.75) -->
+        <line x1="283.75" y1="38" x2="283.75" y2="318" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 3"/>
+        <text x="287" y="49" font-size="10.5" fill="#64748b">训练全帧 X 下限 −737 mm</text>
+
+        <!-- Sim Frame 0 sampling box: X [-700, -500] -> [330, 580]; Z [-360.9, -121.2] -> [60.6, 180.5] -->
+        <rect x="330" y="60.6" width="250" height="119.9" rx="6" fill="url(#diag-b)" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="5 3"/>
+        <text x="455" y="77" font-size="11.5" font-weight="600" fill="#1d4ed8" text-anchor="middle">仿真训练首帧采样区（700 条）</text>
+        <text x="455" y="92" font-size="10.5" fill="#3b82f6" text-anchor="middle">X: −700 ~ −500 mm｜Z: −361 ~ −121 mm</text>
+
+        <!-- Sim Frame 0 Median: X=-622.9 (x=426.4), Z=-255.7 (y=127.85) -->
+        <circle cx="426.4" cy="127.85" r="6" fill="#2563eb" stroke="#ffffff" stroke-width="2"/>
+        <text x="438" y="132" font-size="11.5" font-weight="700" fill="#1d4ed8">训练首帧中位 (−622.9, −255.7)</text>
+
+        <!-- Real HOME Start: X=-824.8 (x=174), Z=-163.4 (y=81.7) -->
+        <circle cx="174" cy="81.7" r="7" fill="#ea580c" stroke="#ffffff" stroke-width="2"/>
+        <rect x="92" y="93" width="166" height="44" rx="6" fill="#fff7ed" stroke="#fdba74"/>
+        <text x="175" y="109" font-size="11.5" font-weight="700" fill="#c2410c" text-anchor="middle">真机首帧 / HOME</text>
+        <text x="175" y="124" font-size="10.5" fill="#9a3412" text-anchor="middle">(−824.8, −163.4) → 归一化 −1.34</text>
+
+        <!-- X Gap Arrow between Real HOME (174) and Sim Median (426.4) at y=155 -->
+        <line x1="174" y1="88" x2="174" y2="165" stroke="#fdba74" stroke-width="1" stroke-dasharray="3 2"/>
+        <line x1="426.4" y1="134" x2="426.4" y2="165" stroke="#93c5fd" stroke-width="1" stroke-dasharray="3 2"/>
+        <line x1="179" y1="158" x2="421" y2="158" stroke="#ea580c" stroke-width="2" marker-start="url(#arr-o)" marker-end="url(#arr-o)"/>
+        <rect x="242" y="146" width="118" height="21" rx="4" fill="#fff7ed" stroke="#fb923c"/>
+        <text x="301" y="160" font-size="11.5" font-weight="700" fill="#c2410c" text-anchor="middle">ΔX ≈ −202 mm</text>
+
+        <!-- Real Lowest Z Median: X=-805.4 (x=198.25), Z=-440.6 (y=220.3) -->
+        <circle cx="198.25" cy="220.3" r="5" fill="#fb923c" stroke="#9a3412" stroke-width="1.5"/>
+        <text x="208" y="217" font-size="10.5" fill="#9a3412">真机最低 Z 中位 −440.6</text>
+
+        <!-- Real Touch TCP line Z=-465 (y=232.5) -->
+        <line x1="80" y1="232.5" x2="590" y2="232.5" stroke="#fb923c" stroke-width="1.3" stroke-dasharray="4 3"/>
+        <text x="415" y="229" font-size="10.5" fill="#c2410c">真机闭合指尖触桌 TCP Z = −465 mm</text>
+
+        <!-- Real Table Z=-516 (y=258) -->
+        <line x1="80" y1="258" x2="680" y2="258" stroke="#ea580c" stroke-width="2.5"/>
+        <text x="90" y="253" font-size="11.5" font-weight="700" fill="#c2410c">真机桌面（cell 配置 Z = −516 mm）</text>
+
+        <!-- Sim Lowest Z Median: X=-549.7 (x=517.9), Z=-552.7 (y=276.35) -->
+        <circle cx="517.9" cy="276.35" r="5" fill="#60a5fa" stroke="#1e40af" stroke-width="1.5"/>
+        <text x="510" y="272" font-size="10.5" fill="#1e40af" text-anchor="end">训练最低 Z 中位 −552.7（触桌估计 −551）</text>
+
+        <!-- Sim Table Z=-601 (y=300.5) -->
+        <line x1="80" y1="300.5" x2="680" y2="300.5" stroke="#2563eb" stroke-width="2.5"/>
+        <text x="90" y="295" font-size="11.5" font-weight="700" fill="#1d4ed8">仿真采集桌面（station.py 配置 Z = −601 mm）</text>
+
+        <!-- Z Gap Arrow between Real Table (258) and Sim Table (300.5) at x=640 -->
+        <line x1="635" y1="262" x2="635" y2="296" stroke="#2563eb" stroke-width="2" marker-start="url(#arr-b)" marker-end="url(#arr-b)"/>
+        <rect x="572" y="270" width="126" height="20" rx="4" fill="#eff6ff" stroke="#60a5fa"/>
+        <text x="635" y="284" font-size="11" font-weight="700" fill="#1d4ed8" text-anchor="middle">ΔZ ≈ 85–86 mm</text>
+      </svg>
+    </div>
+    <div class="notes">
+      <div class="note x">
+        <strong>① 起点 X 偏移（−202 mm）：</strong> 同一 HOME 关节角下 URDF 与真机正运动学完全一致（−824.69 mm），因此偏差并非基座平移，而是采集脚本先采样随机观察位再开录。真机首帧落在训练全帧 X 下限（−737 mm）外侧，state 归一化被截断到 <code>-1</code>。
+      </div>
+      <div class="note z">
+        <strong>② 桌面高度差（~85–86 mm）：</strong> 真机指尖触桌 TCP Z = −465 mm（对应桌面 −516 mm），仿真采集工位按 601 mm 配置推算触桌约 −551 mm。注意第 5 节的 112 mm 是两组最低 Z 中位差（含夹爪开度差异），不能直接用于修改安装高度。
+      </div>
+    </div>
+  </div>
+<script>new ResizeObserver(()=>parent.postMessage({height:Math.ceil(document.body.getBoundingClientRect().height)+16},'*')).observe(document.body)</script></body>
+</html>

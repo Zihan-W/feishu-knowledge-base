@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="use-iframe" content="true">
+  <meta name="html-box-height-mode" content="auto">
+  <meta name="description" content="无 state 策略（1208_123231）回 Isaac Sim 516 mm 校正桌面双起点对照：A 组（HOME）与 B 组（#62）七色夹爪最低离桌间隙对比柱状图，叠加 10 mm 木块顶面参考线。">
+  <title>双起点七色最低离桌间隙对比</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      width: 100%;
+      max-width: 100%;
+      font: 13px/1.5 -apple-system, BlinkMacSystemFont, "PingFang SC", system-ui, sans-serif;
+      color: #1e293b;
+      background: #ffffff;
+    }
+    .panel {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 15px 16px;
+      background: #fafcff;
+    }
+    .hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .hdr h3 {
+      margin: 0;
+      font-size: 15px;
+      color: #0f172a;
+    }
+    .legend {
+      display: flex;
+      gap: 14px;
+      font-size: 12px;
+      color: #475569;
+      flex-wrap: wrap;
+    }
+    .sw {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      margin-right: 5px;
+      vertical-align: -1px;
+    }
+    .chart-box {
+      position: relative;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 9px;
+      padding: 16px 14px 12px;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 78px 1fr 132px;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 0;
+      border-bottom: 1px dashed #f1f5f9;
+      cursor: pointer;
+      border-radius: 6px;
+    }
+    .row:last-child { border-bottom: 0; }
+    .row:hover { background: #f8fafc; }
+    .row.sel { background: #f0fdfa; }
+    .cname {
+      font-weight: 600;
+      font-size: 12.5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-left: 4px;
+    }
+    .cdot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex: none;
+      border: 1px solid rgba(0,0,0,0.12);
+    }
+    .bars {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    /* Reference line at 10 mm out of max 28 mm -> 35.71% */
+    .ref-line {
+      position: absolute;
+      left: 35.71%;
+      top: -6px;
+      bottom: -6px;
+      border-left: 1.5px dashed #dc2626;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .bar-track {
+      height: 12px;
+      background: #f1f5f9;
+      border-radius: 3px;
+      position: relative;
+      overflow: visible;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.25s ease;
+    }
+    .bar-a { background: #ea580c; }
+    .bar-b { background: #2563eb; }
+    .bar-hit { background: #be123c; }
+    .val-txt {
+      font-size: 11.5px;
+      font-variant-numeric: tabular-nums;
+      color: #334155;
+      text-align: right;
+      padding-right: 4px;
+      line-height: 1.35;
+    }
+    .val-txt .a { color: #c2410c; font-weight: 600; }
+    .val-txt .b { color: #1d4ed8; font-weight: 600; }
+    .axis-row {
+      display: grid;
+      grid-template-columns: 78px 1fr 132px;
+      gap: 10px;
+      margin-top: 8px;
+      font-size: 11px;
+      color: #64748b;
+    }
+    .axis-scale {
+      position: relative;
+      height: 18px;
+    }
+    .axis-scale span {
+      position: absolute;
+      transform: translateX(-50%);
+    }
+    .axis-scale .ref-lbl {
+      left: 35.71%;
+      color: #dc2626;
+      font-weight: 700;
+    }
+    .callout {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      font-size: 12.5px;
+      color: #7c2d12;
+    }
+    @media (max-width: 580px) {
+      .row, .axis-row { grid-template-columns: 64px 1fr 104px; gap: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <div class="hdr">
+      <h3>回仿真闭环结果（0/7）：各色全程夹爪最低离桌间隙（mm）</h3>
+      <div class="legend">
+        <span><span class="sw" style="background:#ea580c"></span>A 组 · HOME 起点</span>
+        <span><span class="sw" style="background:#2563eb"></span>B 组 · #62 起点</span>
+        <span style="color:#dc2626;font-weight:600;">┆ 虚线 = 10 mm（木块顶面高度）</span>
+      </div>
+    </div>
+
+    <div class="chart-box">
+      <div id="rows"></div>
+      <div class="axis-row">
+        <div></div>
+        <div class="axis-scale">
+          <span style="left:0%;transform:none;">0 mm（桌面）</span>
+          <span class="ref-lbl">10 mm（木块厚）</span>
+          <span style="left:71.43%;">20 mm</span>
+          <span style="left:100%;transform:translateX(-100%);">28 mm</span>
+        </div>
+        <div style="text-align:right;color:#64748b;">A / B 数值</div>
+      </div>
+    </div>
+
+    <div class="callout" id="info"></div>
+  </div>
+
+  <script>
+    const MAX = 28;
+    const items = [
+      { name: "绿色", hex: "#22c55e", a: 0.0, b: 15.08, aNote: "24.8 s 触发桌面保护", bNote: "超时（全程悬空高于木块顶面 5 mm）", hit: true },
+      { name: "紫色", hex: "#9333ea", a: 7.39, b: 5.91, aNote: "超时（进入木块高度但未提起）", bNote: "超时（进入木块高度但未提起）" },
+      { name: "红色", hex: "#ef4444", a: 8.93, b: 6.88, aNote: "超时（进入木块高度但未提起）", bNote: "超时（进入木块高度但未提起）" },
+      { name: "黄色", hex: "#eab308", a: 7.45, b: 11.83, aNote: "超时（进入木块高度但未提起）", bNote: "超时（高于 10 mm 木块顶面）" },
+      { name: "橙色", hex: "#f97316", a: 17.31, b: 13.85, aNote: "超时（悬空够不到木块）", bNote: "超时（悬空够不到木块）" },
+      { name: "蓝色", hex: "#3b82f6", a: 18.43, b: 18.09, aNote: "超时（悬空够不到木块）", bNote: "超时（悬空够不到木块）" },
+      { name: "原木色", hex: "#d6b08c", a: 23.87, b: 25.24, aNote: "超时（严重悬空）", bNote: "超时（严重悬空）" }
+    ];
+
+    let sel = 0;
+    const rowsEl = document.getElementById("rows");
+    const infoEl = document.getElementById("info");
+
+    function render() {
+      rowsEl.innerHTML = "";
+      items.forEach((it, idx) => {
+        const div = document.createElement("div");
+        div.className = "row" + (idx === sel ? " sel" : "");
+        const wa = it.hit ? 2 : Math.min(100, (it.a / MAX) * 100);
+        const wb = Math.min(100, (it.b / MAX) * 100);
+        div.innerHTML = `
+          <div class="cname"><span class="cdot" style="background:${it.hex}"></span>${it.name}</div>
+          <div class="bars">
+            <div class="ref-line"></div>
+            <div class="bar-track"><div class="bar-fill ${it.hit ? 'bar-hit' : 'bar-a'}" style="width:${wa.toFixed(1)}%"></div></div>
+            <div class="bar-track"><div class="bar-fill bar-b" style="width:${wb.toFixed(1)}%"></div></div>
+          </div>
+          <div class="val-txt">
+            <div><span class="a">${it.hit ? '≈ 0 mm ⚠' : it.a.toFixed(2) + ' mm'}</span></div>
+            <div><span class="b">${it.b.toFixed(2)} mm</span></div>
+          </div>
+        `;
+        div.onclick = () => { sel = idx; render(); };
+        rowsEl.appendChild(div);
+      });
+      const c = items[sel];
+      infoEl.innerHTML = `<strong>【${c.name}木块】</strong> A 组（HOME）：${c.hit ? '≈ 0 mm' : c.a.toFixed(2) + ' mm'} — ${c.aNote}；B 组（#62）：${c.b.toFixed(2)} mm — ${c.bNote}。点击任意颜色可查看细节。`;
+    }
+    render();
+  </script>
+<script>new ResizeObserver(()=>parent.postMessage({height:Math.ceil(document.body.getBoundingClientRect().height)+16},'*')).observe(document.body)</script></body>
+</html>
